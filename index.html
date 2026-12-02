@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Omzettingen Meester</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fa;--card:#fff;--ink:#14213d;--mute:#586478;--line:#d5dce6;--yel:#f2c230;--onyel:#14213d;--teal:#14877b;--red:#c63d4f;--okbg:#e2f4f1;--badbg:#fbe6e9;--tick:#14213d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--ink:#eef2f8;--mute:#9aa7bd;--line:#2c3a58;--teal:#3cc4b4;--red:#ff7a8c;--okbg:#12342f;--badbg:#3b1d25;--tick:#9aa7bd;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--ink:#eef2f8;--mute:#9aa7bd;--line:#2c3a58;--teal:#3cc4b4;--red:#ff7a8c;--okbg:#12342f;--badbg:#3b1d25;--tick:#9aa7bd;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,"Segoe UI",Arial,sans-serif;line-height:1.45}
+main{max-width:680px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:2.1rem;font-weight:800;margin:6px 0 6px;letter-spacing:-.02em}
+p{margin:0 0 10px}.mute{color:var(--mute)}.hidden{display:none}
+.ruler{position:relative;height:30px;border:2px solid var(--ink);border-radius:4px;background:var(--card);overflow:hidden;margin-bottom:14px}
+.ruler i{position:absolute;inset:0 auto 0 0;width:0;background:var(--yel);transition:width .4s}
+.ruler::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--tick) 0 2px,transparent 2px 10%) bottom/100% 55% no-repeat,repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 2%) bottom/100% 28% no-repeat}
+button{font:inherit;color:inherit}
+.modes{display:grid;gap:10px;margin-top:14px}
+.mode{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;min-height:58px}
+.mode:hover,.mode:focus-visible{border-color:var(--ink)}
+.mode b{display:block;font-size:1.08rem}.mode span{color:var(--mute);font-size:.92rem}
+.mode em{font-style:normal;font-weight:700;font-size:.85rem;color:var(--mute);white-space:nowrap;text-align:right}
+.hud{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px;font-weight:700}
+.q{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px}
+.eqrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:1.3rem;font-weight:700;margin:12px 0 4px}
+.in{font:inherit;font-weight:700;width:7.2em;padding:9px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink)}
+.in.sm{width:5.2em}.in.xs{width:3.6em}
+.in.ok{border-color:var(--teal);background:var(--okbg)}.in.no{border-color:var(--red);background:var(--badbg)}
+.sg{min-width:40px;min-height:40px;border:2px solid var(--line);border-radius:8px;background:var(--card);font-weight:800;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn{background:var(--yel);color:var(--onyel);border:2px solid var(--ink);border-radius:10px;padding:10px 18px;font-weight:800;cursor:pointer;min-height:48px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.fb{margin-top:16px;padding:12px 14px;border-radius:10px;font-weight:600}
+.fb.ok{background:var(--okbg);border-left:6px solid var(--teal)}.fb.bad{background:var(--badbg);border-left:6px solid var(--red)}
+.hint{margin-top:14px;padding:10px 14px;border:2px dashed var(--line);border-radius:10px;color:var(--mute)}.hint p:last-child{margin:0}
+.lad{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.lad span{padding:4px 9px;border:1px solid var(--line);border-radius:6px;font-weight:700}
+.lad span.on{background:var(--yel);color:var(--onyel);border-color:var(--ink)}
+.final{text-align:center}.final .big{font-size:3rem;font-weight:800}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="ruler" aria-hidden="true"><i id="fill"></i></div>
+
+<section id="menu">
+  <h1>Omzettingen Meester</h1>
+  <p class="mute">Oefen zoals in je boek: lengtes en tijden omzetten, en werken met wetenschappelijke notatie. Elke ronde heeft 10 vragen en je hebt 3 levens.</p>
+  <div class="modes" id="modes"></div>
+  <p class="mute" style="margin-top:16px">Je mag een komma of een punt gebruiken als decimaal teken.</p>
+</section>
+
+<section id="game" class="hidden">
+  <div class="hud"><span id="lives" aria-label="Levens"></span><span id="qn"></span><span id="score"></span></div>
+  <div class="q">
+    <div class="mute" id="instr"></div>
+    <div class="eqrow" id="eq"></div>
+    <div class="acts"><button class="btn" id="check">Controleer</button><button class="btn ghost" id="hintbtn">Hint</button></div>
+    <div class="hint hidden" id="hint"></div>
+    <div class="fb hidden" id="fb" role="status"></div>
+    <div class="acts hidden" id="nextrow"><button class="btn" id="next">Volgende</button></div>
+  </div>
+  <div class="acts"><button class="btn ghost" id="quit">Stoppen</button></div>
+</section>
+
+<section id="end" class="hidden final">
+  <div class="q">
+    <div class="mute" id="endmsg"></div>
+    <div class="big" id="endscore"></div>
+    <p id="endtxt"></p>
+    <div class="acts" style="justify-content:center"><button class="btn" id="again">Nog eens</button><button class="btn ghost" id="tomenu">Menu</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var L={km:3,hm:2,dam:1,m:0,dm:-1,cm:-2,mm:-3},K=Object.keys(L);
+var MODES=[
+ {id:"len1",t:"Lengtes, buureenheden",d:"Eén of twee stappen op de trap, bv. m naar cm",g:"Start"},
+ {id:"len2",t:"Lengtes, alle eenheden",d:"Kommagetallen en grote sprongen, bv. 25,50 km naar m",g:"Gemiddeld"},
+ {id:"time",t:"Tijden",d:"Uren, minuten en seconden met de regel van 3",g:"Gemiddeld"},
+ {id:"sci",t:"Wetenschappelijke notatie",d:"Schrijf als a · 10ⁿ met 1 ≤ a < 10",g:"Uitdaging"},
+ {id:"book",t:"Boekoefening",d:"Meerdere omzettingen na elkaar, de laatste in wetenschappelijke notatie",g:"Moeilijk"},
+ {id:"mix",t:"Alles door elkaar",d:"Een mix van alle soorten vragen",g:"Meester"}
+];
+var SH="Wetenschappelijke notatie: verschuif de komma tot er één cijfer van 1 tot 9 voor de komma staat. Het aantal verschuivingen is de exponent: komma naar links geeft een positieve exponent, komma naar rechts een negatieve.";
+var TH="Regel van 3: 1 h → 60 min → 3\u202f600 s. Van grote naar kleine eenheid vermenigvuldig je, van kleine naar grote eenheid deel je.";
+var $=function(i){return document.getElementById(i)};
+var rand=function(a,b){return Math.floor(Math.random()*(b-a+1))+a};
+var pick=function(a){return a[rand(0,a.length-1)]};
+var clean=function(x){return parseFloat(Number(x).toPrecision(12))};
+var sup=function(n){return String(n).replace(/./g,function(c){return "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]||"⁻"})};
+function fmt(n){var p=String(clean(n)).split("."),i=p[0];
+ if(i.replace("-","").length>=4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f");
+ return p[1]?i+","+p[1]:i}
+function sci(v){var s=clean(v).toExponential().split("e");return{c:+s[0],n:+s[1]}}
+function parse(s){s=String(s).replace(/[\s\u202f]/g,"").replace(",",".").replace("\u2212","-");
+ return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+function rec(m,v){try{if(v==null)return +localStorage.getItem("om-"+m)||0;localStorage.setItem("om-"+m,v)}catch(e){return 0}}
+
+function lenQ(hard,chain){
+ for(var t=0;t<80;t++){
+  var f=pick(K),to,v;
+  if(chain){if(f==="m")continue;to="m";v=pick([80,25.5,5.58,1525,2.455,38.25,12,160,0.45,7])}
+  else if(hard){to=pick(K);v=pick([1.5,12,25.5,38.25,5.58,80,1525,2.455,7,0.45,160,9.2])}
+  else{var j=K.indexOf(f)+pick([-2,-1,1,2]);if(j<0||j>6)continue;to=K[j];v=pick([1,2,3,5,8,10,12,25,40,60,7.5])}
+  if(to===f)continue;
+  var k=L[f]-L[to],a=clean(v*Math.pow(10,k)),d=Math.abs(k);
+  if(a<1e-4||a>1e7)continue;
+  var bl=[{u:to,v:a}];if(chain)bl.push({u:to,v:a,s:1});
+  var h=[f+" naar "+to+": "+d+" stap"+(d>1?"pen":"")+" "+(k>0?"omlaag op de trap, het getal wordt groter (× 10"+sup(d)+")":"omhoog op de trap, het getal wordt kleiner (: 10"+sup(d)+")")];
+  if(chain)h.push(SH);
+  return{lab:pick(["l","b","h"]),start:fmt(v)+" "+f,bl:bl,lad:[f,to],hint:h}
+ }
+}
+function timeQ(chain,withSci){
+ var down=Math.random()<.5,seq=down?["h","min","s"]:["s","min","h"];
+ var v0=pick(down?[1.6,2.5,0.5,1.25,3,0.75]:[1800,5400,7200,9000,900,3600]);
+ var per={h:3600,min:60,s:1},sec=down?v0*3600:v0;
+ var val=function(u){return clean(sec/per[u])};
+ var bl=[{u:seq[1],v:val(seq[1])}];
+ if(chain)bl.push({u:seq[2],v:val(seq[2])});
+ if(withSci){var e=seq[chain?2:1];bl.push({u:e,v:val(e),s:1})}
+ return{lab:"t",start:fmt(v0)+" "+seq[0],bl:bl,lad:null,hint:withSci?[TH,SH]:[TH]}
+}
+function sciQ(){
+ var u=pick(["m","m","s","g"]),c=pick([1,1.25,1.5,2.5,3.8,4.55,5.58,6.2,7.25,8,9.1]),n=pick([-3,-2,-1,1,2,3,4,5,6]),v=clean(c*Math.pow(10,n));
+ return{lab:u==="s"?"t":u==="g"?"m":pick(["l","b","h"]),start:fmt(v)+" "+u,bl:[{u:u,v:v,s:1}],lad:null,hint:[SH]}
+}
+function gen(m){
+ if(m==="mix")m=pick(["len1","len2","time","sci","book"]);
+ if(m==="len1")return lenQ(0,0);
+ if(m==="len2")return lenQ(1,0);
+ if(m==="time")return timeQ(Math.random()<.5,0);
+ if(m==="sci")return sciQ();
+ return Math.random()<.5?lenQ(1,1):timeQ(1,1);
+}
+function full(q){
+ return q.lab+" = "+q.start+q.bl.map(function(b){var s=b.s?sci(b.v):0;
+  return " = "+(b.s?fmt(s.c)+" · 10"+sup(s.n):fmt(b.v))+" "+b.u}).join("");
+}
+
+var $$=function(i){return $(i)};
+var st={};
+function show(id){["menu","game","end"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});
+ if(id==="menu"){$("fill").style.width="0";buildMenu()}}
+function buildMenu(){
+ $("modes").innerHTML="";
+ MODES.forEach(function(m){
+  var b=document.createElement("button"),r=rec(m.id);
+  b.className="mode";b.innerHTML="<div><b>"+m.t+"</b><span>"+m.d+"</span></div><em>"+m.g+(r?"<br>Record: "+r:"")+"</em>";
+  b.onclick=function(){start(m.id)};$("modes").appendChild(b);
+ });
+}
+function start(m){st={mode:m,i:0,lives:3,score:0,streak:0,right:0,best:0};show("game");nextQ()}
+function hud(){
+ $("lives").textContent="♥".repeat(st.lives)+"♡".repeat(3-st.lives);
+ $("qn").textContent="Vraag "+st.i+" van 10";
+ $("score").textContent=st.score+" punten";
+ $("fill").style.width=((st.done?st.i:st.i-1)*10)+"%";
+}
+function render(q){
+ var h='<span>'+q.lab+' = '+q.start+'</span>';
+ q.bl.forEach(function(b,i){
+  h+='<span>=</span>';
+  if(!b.s)h+='<input class="in" id="a'+i+'" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwoord '+(i+1)+'">';
+  else h+='<input class="in sm" id="a'+i+'" inputmode="decimal" autocomplete="off" aria-label="Getal a"><span>· 10</span><button type="button" class="sg" data-i="'+i+'" aria-label="Min-teken wisselen">±</button><input class="in xs" id="e'+i+'" inputmode="numeric" autocomplete="off" aria-label="Exponent n">';
+  h+='<span>'+b.u+'</span>';
+ });
+ $("eq").innerHTML=h;
+}
+function nextQ(){
+ if(st.i>=10||st.lives<1)return finish();
+ st.i++;st.done=false;st.hu=false;st.q=gen(st.mode);
+ var q=st.q,onlySci=q.bl.length===1&&q.bl[0].s,anySci=q.bl.some(function(b){return b.s});
+ $("instr").textContent=onlySci?"Schrijf in wetenschappelijke notatie: a · 10ⁿ, met 1 ≤ a < 10.":anySci?"Zet om en schrijf het laatste antwoord in wetenschappelijke notatie.":"Zet om naar de gevraagde eenheid.";
+ render(q);
+ ["hint","fb","nextrow"].forEach(function(x){$(x).classList.add("hidden")});
+ $("check").disabled=false;$("hintbtn").disabled=false;
+ hud();$("a0").focus();
+}
+function hint(){
+ var q=st.q,h=q.hint.map(function(t){return "<p>"+t+"</p>"}).join("");
+ if(q.lad)h+='<div class="lad" aria-label="Eenhedentrap">'+K.map(function(u){return "<span"+(q.lad.indexOf(u)>-1?' class="on"':"")+">"+u+"</span>"}).join("")+"</div>";
+ $("hint").innerHTML=h;$("hint").classList.remove("hidden");
+}
+function fb(c,t){var f=$("fb");f.className="fb "+c;f.textContent=t}
+function check(){
+ if(st.done)return;
+ var q=st.q,near=false;
+ var res=q.bl.map(function(b,i){
+  var a=parse($("a"+i).value);if(isNaN(a))return null;
+  if(!b.s)return Math.abs(a-b.v)<=Math.abs(b.v)*1e-6;
+  var n=parse($("e"+i).value);if(isNaN(n))return null;
+  var s=sci(b.v),ok=Math.abs(a-s.c)<1e-9&&n===s.n;
+  if(!ok&&Math.abs(a*Math.pow(10,n)-b.v)<=Math.abs(b.v)*1e-6)near=true;
+  return ok;
+ });
+ if(res.indexOf(null)>-1){fb("bad","Vul alle vakjes in.");return}
+ st.done=true;$("check").disabled=true;$("hintbtn").disabled=true;
+ q.bl.forEach(function(b,i){["a","e"].forEach(function(p){var el=$(p+i);if(el)el.classList.add(res[i]?"ok":"no")})});
+ Array.prototype.forEach.call(document.querySelectorAll("#eq input"),function(el){el.readOnly=true});
+ var ok=res.every(Boolean),fl=full(q);
+ if(ok){
+  st.streak++;st.right++;st.best=Math.max(st.best,st.streak);
+  var p=(st.hu?5:10)+Math.min(st.streak-1,5);st.score+=p;
+  fb("ok","Juist! +"+p+" punten"+(st.streak>2?" (reeks van "+st.streak+")":"")+". "+fl);
+ }else{
+  st.lives--;st.streak=0;
+  fb("bad","Niet juist. Dit moest het zijn: "+fl+(near?". Let op: bij wetenschappelijke notatie ligt a tussen 1 en 10.":"."));
+  hint();
+ }
+ hud();$("nextrow").classList.remove("hidden");
+ $("next").textContent=(st.i>=10||st.lives<1)?"Resultaat":"Volgende";$("next").focus();
+}
+function finish(){
+ var old=rec(st.mode),nw=st.score>old;
+ if(nw)rec(st.mode,st.score);
+ show("end");$("fill").style.width="100%";
+ $("endmsg").textContent=st.lives<1?"Geen levens meer":"Ronde voltooid";
+ $("endscore").textContent=st.score+" punten";
+ $("endtxt").textContent=st.right+" van 10 juist. Langste reeks: "+st.best+". "+(nw&&st.score>0?"Nieuw record! ":"")+(st.right>=9?"Meester! Probeer een moeilijkere categorie.":st.right>=6?"Goed bezig. Nog een ronde om het te laten zitten?":"Gebruik de hint en probeer nog eens, oefening baart kunst.");
+}
+$("eq").addEventListener("keydown",function(e){if(e.key==="Enter")check()});
+$("eq").addEventListener("click",function(e){
+ var b=e.target.closest(".sg");if(!b)return;
+ var el=$("e"+b.dataset.i);el.value=el.value.charAt(0)==="-"?el.value.slice(1):"-"+el.value;el.focus();
+});
+$("check").onclick=check;
+$("hintbtn").onclick=function(){if(!st.done){st.hu=true;hint()}};
+$("next").onclick=nextQ;
+$("quit").onclick=function(){show("menu")};
+$("tomenu").onclick=function(){show("menu")};
+$("again").onclick=function(){start(st.mode)};
+buildMenu();
+})();
+</script>
+</body>
+</html>
